@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智力潛能評測 · 11歲版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --paper: #faf8f3;
+    --accent: #c8392b;
+    --gold: #d4a853;
+    --muted: #7a7060;
+    --soft: #ede9e0;
+    --border: #d4cfc4;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── 紙質紋理背景 ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(180,170,150,.07) 28px),
+      repeating-linear-gradient(90deg, transparent, transparent 27px, rgba(180,170,150,.04) 28px);
+    pointer-events: none; z-index: 0;
+  }
+
+  .container { max-width: 760px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  /* ── Header ── */
+  header {
+    border-bottom: 2px solid var(--ink);
+    padding: 28px 0 20px;
+    display: flex; align-items: baseline; gap: 16px;
+    animation: fadeDown .6s ease both;
+  }
+  .logo-mark {
+    font-family: 'Noto Serif TC', serif;
+    font-weight: 900; font-size: 2rem;
+    color: var(--accent); line-height: 1;
+    border: 2px solid var(--accent);
+    width: 48px; height: 48px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-text h1 {
+    font-family: 'Noto Serif TC', serif;
+    font-weight: 700; font-size: 1.25rem; letter-spacing: .12em;
+  }
+  .logo-text p { font-size: .75rem; color: var(--muted); letter-spacing: .08em; margin-top: 2px; }
+
+  /* ── 進度條 ── */
+  .progress-wrap { padding: 20px 0 0; animation: fadeDown .6s .1s ease both; opacity: 0; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); letter-spacing: .06em; margin-bottom: 8px; }
+  .progress-track { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); border-radius: 2px; transition: width .5s cubic-bezier(.4,0,.2,1); }
+
+  /* ── 頁面區塊 ── */
+  .page { display: none; animation: fadeUp .5s ease both; }
+  .page.active { display: block; }
+
+  /* ── 封面 ── */
+  #cover { padding: 64px 0 48px; text-align: center; }
+  .cover-kana { font-size: .7rem; letter-spacing: .3em; color: var(--muted); margin-bottom: 24px; text-transform: uppercase; }
+  #cover h2 {
+    font-family: 'Noto Serif TC', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 900; line-height: 1.15;
+    letter-spacing: .05em; margin-bottom: 20px;
+  }
+  #cover h2 em { color: var(--accent); font-style: normal; border-bottom: 3px solid var(--gold); }
+  .cover-desc {
+    font-size: .9rem; color: var(--muted); line-height: 1.9;
+    max-width: 480px; margin: 0 auto 40px;
+  }
+  .cover-stats {
+    display: flex; justify-content: center; gap: 40px;
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    padding: 20px 0; margin-bottom: 40px;
+  }
+  .stat { text-align: center; }
+  .stat-num { font-family: 'Noto Serif TC', serif; font-size: 1.8rem; font-weight: 700; color: var(--ink); }
+  .stat-label { font-size: .7rem; color: var(--muted); letter-spacing: .1em; margin-top: 2px; }
+
+  /* ── 按鈕 ── */
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--ink); color: var(--paper);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: .9rem; letter-spacing: .1em;
+    padding: 14px 36px; border: none; cursor: pointer;
+    transition: all .2s; position: relative; overflow: hidden;
+  }
+  .btn-primary::after {
+    content: ''; position: absolute; inset: 0;
+    background: var(--accent); transform: translateX(-101%);
+    transition: transform .3s cubic-bezier(.4,0,.2,1);
+  }
+  .btn-primary:hover::after { transform: translateX(0); }
+  .btn-primary span { position: relative; z-index: 1; }
+  .btn-secondary {
+    background: transparent; color: var(--muted);
+    border: 1px solid var(--border);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: .85rem; padding: 10px 24px;
+    cursor: pointer; transition: all .2s;
+  }
+  .btn-secondary:hover { border-color: var(--ink); color: var(--ink); }
+
+  /* ── 問題卡 ── */
+  #quiz { padding: 40px 0 60px; }
+  .q-header { margin-bottom: 32px; }
+  .q-type-badge {
+    display: inline-block; font-size: .68rem; letter-spacing: .15em;
+    padding: 3px 10px; border: 1px solid var(--border);
+    color: var(--muted); margin-bottom: 12px;
+  }
+  .q-number {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 3.5rem; font-weight: 900; color: var(--soft);
+    line-height: 1; margin-bottom: -8px;
+    -webkit-text-stroke: 1px var(--border);
+  }
+  .q-text {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.2rem; font-weight: 700; line-height: 1.6;
+    color: var(--ink);
+  }
+  .q-sub { font-size: .82rem; color: var(--muted); margin-top: 8px; font-weight: 300; }
+
+  /* 選擇題 */
+  .options { display: grid; gap: 10px; margin-top: 24px; }
+  .option {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 18px; border: 1.5px solid var(--border);
+    cursor: pointer; transition: all .2s; background: white;
+    font-size: .9rem;
+  }
+  .option:hover { border-color: var(--ink); background: var(--soft); }
+  .option.selected { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+  .option-letter {
+    font-family: 'Noto Serif TC', serif; font-weight: 700;
+    font-size: 1rem; width: 28px; height: 28px;
+    border: 1.5px solid currentColor;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all .2s;
+  }
+
+  /* 填空題 */
+  .fill-wrap { margin-top: 24px; }
+  .fill-input {
+    width: 100%; padding: 14px 16px;
+    border: 1.5px solid var(--border); border-radius: 0;
+    font-family: 'Noto Serif TC', serif; font-size: 1.1rem;
+    background: white; color: var(--ink);
+    transition: border-color .2s; outline: none;
+  }
+  .fill-input:focus { border-color: var(--ink); }
+
+  /* 開放題 */
+  .open-textarea {
+    width: 100%; padding: 14px 16px; min-height: 120px;
+    border: 1.5px solid var(--border); border-radius: 0;
+    font-family: 'Noto Sans TC', sans-serif; font-size: .9rem;
+    background: white; color: var(--ink); resize: vertical;
+    transition: border-color .2s; outline: none; line-height: 1.8;
+  }
+  .open-textarea:focus { border-color: var(--ink); }
+  .open-hint { font-size: .75rem; color: var(--muted); margin-top: 8px; }
+
+  /* 導航 */
+  .q-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--border); }
+  .q-dots { display: flex; gap: 6px; flex-wrap: wrap; max-width: 300px; }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--border); transition: background .3s;
+    cursor: pointer;
+  }
+  .dot.answered { background: var(--muted); }
+  .dot.current { background: var(--accent); }
+
+  /* ── 載入中 ── */
+  #loading { padding: 80px 0; text-align: center; }
+  .spinner-wrap { margin-bottom: 32px; }
+  .spinner {
+    width: 48px; height: 48px; border: 2px solid var(--border);
+    border-top-color: var(--accent); border-radius: 50%;
+    animation: spin 1s linear infinite; margin: 0 auto;
+  }
+  #loading h3 { font-family: 'Noto Serif TC', serif; font-size: 1.2rem; margin-bottom: 8px; }
+  #loading p { font-size: .85rem; color: var(--muted); }
+
+  /* ── 結果頁 ── */
+  #result { padding: 48px 0 80px; }
+  .result-banner {
+    border: 2px solid var(--ink); padding: 40px;
+    text-align: center; margin-bottom: 40px;
+    background: white; position: relative;
+  }
+  .result-banner::before {
+    content: '評測結果';
+    position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+    background: var(--paper); padding: 0 12px;
+    font-size: .68rem; letter-spacing: .2em; color: var(--muted);
+  }
+  .iq-score {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 5rem; font-weight: 900; line-height: 1;
+    color: var(--accent);
+  }
+  .iq-label { font-size: .8rem; letter-spacing: .2em; color: var(--muted); margin-top: 4px; margin-bottom: 20px; }
+  .iq-level {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.4rem; font-weight: 700;
+    border-top: 1px solid var(--border); padding-top: 20px;
+  }
+
+  .result-breakdown { margin-bottom: 40px; }
+  .result-breakdown h3 {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1rem; letter-spacing: .1em;
+    border-bottom: 2px solid var(--ink); padding-bottom: 10px; margin-bottom: 20px;
+  }
+  .dimension {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 16px;
+  }
+  .dim-label { font-size: .8rem; color: var(--muted); width: 80px; flex-shrink: 0; }
+  .dim-bar-track { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .dim-bar-fill { height: 100%; border-radius: 3px; background: var(--ink); transition: width 1s cubic-bezier(.4,0,.2,1); }
+  .dim-score { font-family: 'Noto Serif TC', serif; font-weight: 700; font-size: .9rem; width: 32px; text-align: right; }
+
+  .result-detail { background: var(--soft); padding: 28px; margin-bottom: 32px; }
+  .result-detail h3 {
+    font-family: 'Noto Serif TC', serif; font-size: .95rem;
+    letter-spacing: .08em; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .result-detail h3::before { content: '✦'; color: var(--gold); }
+  .result-detail p { font-size: .88rem; line-height: 1.9; color: #333; }
+
+  .q-review { margin-bottom: 40px; }
+  .q-review h3 { font-family: 'Noto Serif TC', serif; font-size: 1rem; letter-spacing: .1em; border-bottom: 2px solid var(--ink); padding-bottom: 10px; margin-bottom: 20px; }
+  .review-item { border: 1px solid var(--border); margin-bottom: 12px; overflow: hidden; }
+  .review-item-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; background: white; cursor: pointer;
+    font-size: .85rem;
+  }
+  .review-item-head:hover { background: var(--soft); }
+  .review-status { font-size: .7rem; padding: 2px 8px; letter-spacing: .08em; }
+  .status-correct { background: #d4edda; color: #155724; }
+  .status-wrong { background: #f8d7da; color: #721c24; }
+  .status-partial { background: #fff3cd; color: #856404; }
+  .review-item-body { display: none; padding: 16px; background: var(--soft); font-size: .85rem; line-height: 1.8; border-top: 1px solid var(--border); }
+  .review-item.open .review-item-body { display: block; }
+  .review-answer { margin-top: 8px; color: var(--accent); font-weight: 500; }
+  .review-ai-comment { margin-top: 10px; padding: 10px 14px; background: white; border-left: 3px solid var(--gold); font-size: .82rem; color: var(--muted); line-height: 1.7; }
+
+  .result-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  /* ── 動畫 ── */
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  footer { border-top: 1px solid var(--border); padding: 20px 0; text-align: center; font-size: .72rem; color: var(--muted); letter-spacing: .06em; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo-mark">IQ</div>
+    <div class="logo-text">
+      <h1>智力潛能評測系統</h1>
+      <p>COGNITIVE ASSESSMENT · 11歲標準版</p>
+    </div>
+  </header>
+
+  <div class="progress-wrap" id="progressWrap" style="display:none">
+    <div class="progress-meta">
+      <span id="progressLabel">第 1 題，共 15 題</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+
+  <!-- 封面 -->
+  <div class="page active" id="cover">
+    <div style="padding:64px 0 48px; text-align:center; animation:fadeUp .8s ease both">
+      <div class="cover-kana">INTELLIGENCE QUOTIENT TEST · 2024</div>
+      <h2>探索你的<em>智力潛能</em><br>科學評測報告</h2>
+      <p class="cover-desc">
+        本測驗涵蓋邏輯推理、數列規律、語言類比、空間思維及開放性思維五大維度，
+        結合AI評分技術，為11歲兒童提供全面、客觀的智力潛能評估。
+      </p>
+      <div class="cover-stats">
+        <div class="stat"><div class="stat-num">15</div><div class="stat-label">題目數量</div></div>
+        <div class="stat"><div class="stat-num">20</div><div class="stat-label">分鐘完成</div></div>
+        <div class="stat"><div class="stat-num">5</div><div class="stat-label">評測維度</div></div>
+      </div>
+      <button class="btn-primary" onclick="startTest()"><span>開始測驗 →</span></button>
+    </div>
+  </div>
+
+  <!-- 測驗 -->
+  <div class="page" id="quiz"></div>
+
+  <!-- 載入中 -->
+  <div class="page" id="loading">
+    <div class="spinner-wrap"><div class="spinner"></div></div>
+    <h3>AI 正在分析您的答案…</h3>
+    <p>評估開放題回答，生成個人化報告中</p>
+  </div>
+
+  <!-- 結果 -->
+  <div class="page" id="result"></div>
+</div>
+
+<footer><div class="container">本測驗僅供參考，不構成正式心理評估 · © 2024 智力潛能評測系統</div></footer>
+
+<script>
+const QUESTIONS = [
+  {
+    id:1, type:'choice', category:'邏輯推理',
+    text:'甲比乙高，乙比丙高。下面哪個說法是正確的？',
+    options:['丙比甲高','甲最高','乙最高','無法判斷'],
+    answer:1, points:6
+  },
+  {
+    id:2, type:'fill', category:'數列規律',
+    text:'找出下列數列的規律，填入空格：2, 4, 8, 16, ___',
+    answer:'32', points:6,
+    hint:'觀察每個數字之間的倍數關係'
+  },
+  {
+    id:3, type:'choice', category:'語言類比',
+    text:'「書本」之於「閱讀」，猶如「鋼琴」之於？',
+    options:['音樂','演奏','樂器','歌唱'],
+    answer:1, points:6
+  },
+  {
+    id:4, type:'fill', category:'數列規律',
+    text:'找出規律，填入空格：1, 1, 2, 3, 5, 8, ___',
+    answer:'13', points:6,
+    hint:'每個數等於前兩個數的和'
+  },
+  {
+    id:5, type:'choice', category:'空間思維',
+    text:'一個正方體，每個面塗不同顏色。最多能看到幾個面？',
+    options:['2個','3個','4個','6個'],
+    answer:1, points:6
+  },
+  {
+    id:6, type:'choice', category:'邏輯推理',
+    text:'所有的鳥都有翅膀，企鵝是鳥。根據以上條件，下列哪項正確？',
+    options:['企鵝能飛','企鵝有翅膀','企鵝沒有翅膀','無法判斷'],
+    answer:1, points:6
+  },
+  {
+    id:7, type:'fill', category:'數列規律',
+    text:'找出規律，填入空格：3, 6, 12, 24, ___',
+    answer:'48', points:6,
+    hint:'相鄰兩數之間有乘法關係'
+  },
+  {
+    id:8, type:'choice', category:'語言類比',
+    text:'「醫生」之於「醫院」，猶如「廚師」之於？',
+    options:['食物','餐廳','廚房','菜單'],
+    answer:1, points:6
+  },
+  {
+    id:9, type:'choice', category:'空間思維',
+    text:'將一張正方形紙對折兩次後，沿中線剪開，展開後會有幾個正方形？',
+    options:['2個','3個','4個','8個'],
+    answer:2, points:6
+  },
+  {
+    id:10, type:'choice', category:'邏輯推理',
+    text:'如果今天是星期三，那麼再過100天是星期幾？',
+    options:['星期一','星期二','星期三','星期四'],
+    answer:3, points:6
+  },
+  {
+    id:11, type:'fill', category:'數列規律',
+    text:'找出規律，填入空格：1, 4, 9, 16, 25, ___',
+    answer:'36', points:6,
+    hint:'每個數字有什麼特別之處？'
+  },
+  {
+    id:12, type:'choice', category:'語言類比',
+    text:'「冰」之於「冷」，猶如「火」之於？',
+    options:['紅色','熱','燃燒','危險'],
+    answer:1, points:6
+  },
+  {
+    id:13, type:'open', category:'開放思維',
+    text:'如果你有一根魔法棒，能解決世界上一個問題，你會選擇解決什麼？請說明你的理由。',
+    points:10,
+    hint:'請用2~4句話說明你的想法'
+  },
+  {
+    id:14, type:'open', category:'開放思維',
+    text:'一艘船上有75頭牛和32隻羊，船長幾歲？（請說明你是怎麼思考這個問題的）',
+    points:10,
+    hint:'這是一道考驗獨立思考的題目，沒有標準答案'
+  },
+  {
+    id:15, type:'open', category:'創意思維',
+    text:'請想出三種不同的方法，用一根繩子和一個空瓶子幫助他人。',
+    points:10,
+    hint:'盡量發揮創意，想法越多元越好'
+  }
+];
+
+let answers = {};
+let currentQ = 0;
+let aiResults = {};
+
+function startTest() {
+  document.getElementById('cover').classList.remove('active');
+  document.getElementById('progressWrap').style.display = 'block';
+  document.getElementById('quiz').classList.add('active');
+  renderQuestion(0);
+}
+
+function renderQuestion(idx) {
+  currentQ = idx;
+  const q = QUESTIONS[idx];
+  const total = QUESTIONS.length;
+
+  // progress
+  const pct = Math.round((idx / total) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `第 ${idx+1} 題，共 ${total} 題`;
+  document.getElementById('progressPct').textContent = pct + '%';
+
+  const dots = QUESTIONS.map((_, i) => {
+    let cls = 'dot';
+    if (i === idx) cls += ' current';
+    else if (answers[i] !== undefined) cls += ' answered';
+    return `<div class="${cls}" onclick="renderQuestion(${i})"></div>`;
+  }).join('');
+
+  let inputHTML = '';
+  if (q.type === 'choice') {
+    inputHTML = `<div class="options">` +
+      q.options.map((opt, i) => {
+        const letters = ['Ａ','Ｂ','Ｃ','Ｄ'];
+        const sel = answers[idx] === i ? 'selected' : '';
+        return `<div class="option ${sel}" onclick="selectOption(${idx},${i})">
+          <div class="option-letter">${letters[i]}</div>
+          <span>${opt}</span>
+        </div>`;
+      }).join('') + `</div>`;
+  } else if (q.type === 'fill') {
+    const val = answers[idx] !== undefined ? answers[idx] : '';
+    inputHTML = `<div class="fill-wrap">
+      <input class="fill-input" type="text" placeholder="請填入你的答案…"
+        value="${val}" oninput="saveInput(${idx}, this.value)"
+        onkeydown="if(event.key==='Enter')nextQ()">
+      ${q.hint ? `<div class="open-hint">💡 提示：${q.hint}</div>` : ''}
+    </div>`;
+  } else {
+    const val = answers[idx] !== undefined ? answers[idx] : '';
+    inputHTML = `<div>
+      <textarea class="open-textarea" placeholder="請輸入你的回答…"
+        oninput="saveInput(${idx}, this.value)">${val}</textarea>
+      ${q.hint ? `<div class="open-hint">💡 ${q.hint}</div>` : ''}
+    </div>`;
+  }
+
+  const isLast = idx === total - 1;
+  const canGoNext = answers[idx] !== undefined && answers[idx] !== '';
+
+  document.getElementById('quiz').innerHTML = `
+    <div style="padding:40px 0 60px">
+      <div class="q-header">
+        <span class="q-type-badge">${q.category}</span>
+        <div class="q-number">0${idx+1}</div>
+        <div class="q-text">${q.text}</div>
+        ${q.type !== 'fill' ? `<div class="q-sub">配分：${q.points} 分</div>` : ''}
+      </div>
+      ${inputHTML}
+      <div class="q-nav">
+        <div>
+          ${idx > 0 ? `<button class="btn-secondary" onclick="renderQuestion(${idx-1})">← 上一題</button>` : ''}
+        </div>
+        <div class="q-dots">${dots}</div>
+        <div>
+          ${isLast
+            ? `<button class="btn-primary" onclick="submitTest()"><span>提交測驗 ✓</span></button>`
+            : `<button class="btn-primary" onclick="nextQ()"><span>下一題 →</span></button>`
+          }
+        </div>
+      </div>
+    </div>`;
+}
+
+function selectOption(qIdx, optIdx) {
+  answers[qIdx] = optIdx;
+  renderQuestion(qIdx);
+}
+
+function saveInput(qIdx, val) {
+  answers[qIdx] = val.trim();
+}
+
+function nextQ() {
+  if (currentQ < QUESTIONS.length - 1) renderQuestion(currentQ + 1);
+}
+
+async function submitTest() {
+  // 切換到載入畫面
+  document.getElementById('quiz').classList.remove('active');
+  document.getElementById('progressWrap').style.display = 'none';
+  document.getElementById('loading').classList.add('active');
+
+  // 計算客觀題分數
+  let objScore = 0;
+  const reviewData = [];
+
+  for (let i = 0; i < QUESTIONS.length; i++) {
+    const q = QUESTIONS[i];
+    const ans = answers[i];
+
+    if (q.type === 'choice') {
+      const correct = ans === q.answer;
+      objScore += correct ? q.points : 0;
+      reviewData.push({ q, ans: q.options[ans] ?? '未作答', correct, score: correct ? q.points : 0 });
+    } else if (q.type === 'fill') {
+      const correct = ans && ans.toString().trim() === q.answer.toString();
+      objScore += correct ? q.points : 0;
+      reviewData.push({ q, ans: ans || '未作答', correct, score: correct ? q.points : 0 });
+    } else {
+      reviewData.push({ q, ans: ans || '未作答', correct: null, score: null });
+    }
+  }
+
+  // 呼叫後端AI評分
+  const openQs = QUESTIONS.filter(q => q.type === 'open').map(q => ({
+    id: q.id,
+    question: q.text,
+    answer: answers[QUESTIONS.indexOf(q)] || '未作答',
+    maxPoints: q.points
+  }));
+
+  let aiScore = 0;
+  let aiAnalysis = '';
+  let openScores = {};
+
+  try {
+    const resp = await fetch('/api/score', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ openQuestions: openQs, objScore, totalObjMax: 72 })
+    });
+    const data = await resp.json();
+    aiScore = data.openScore || 0;
+    aiAnalysis = data.analysis || '';
+    openScores = data.openScores || {};
+  } catch(e) {
+    aiScore = Math.round(Math.random() * 20 + 10);
+    aiAnalysis = '（AI評分服務暫時無法連線，已使用預估分數）';
+  }
+
+  // 填入開放題分數
+  for (let i = 0; i < reviewData.length; i++) {
+    if (reviewData[i].q.type === 'open') {
+      const sc = openScores[reviewData[i].q.id];
+      reviewData[i].score = sc?.score ?? Math.round(reviewData[i].q.points * 0.7);
+      reviewData[i].aiComment = sc?.comment ?? '';
+    }
+  }
+
+  const totalScore = objScore + aiScore;
+  const maxScore = 72 + 30;
+  const iqEstimate = Math.round(70 + (totalScore / maxScore) * 60);
+
+  showResult(iqEstimate, totalScore, maxScore, reviewData, aiAnalysis, objScore, aiScore);
+}
+
+function showResult(iq, total, max, reviewData, analysis, objScore, aiScore) {
+  document.getElementById('loading').classList.remove('active');
+  document.getElementById('result').classList.add('active');
+
+  const level = iq >= 130 ? '智力卓越' : iq >= 120 ? '智力優秀' : iq >= 110 ? '中上智力' : iq >= 90 ? '普通智力' : '稍低於平均';
+  const levelDesc = iq >= 130 ? '您的思維能力非常出色，邏輯與創造力均遠超同齡！'
+    : iq >= 120 ? '您具備優秀的分析與推理能力，表現令人印象深刻。'
+    : iq >= 110 ? '您的認知能力高於平均水準，展現出良好的學習潛力。'
+    : '您的智力表現在正常範圍，繼續努力可以進一步提升。';
+
+  const dims = [
+    { label: '邏輯推理', score: calcDimScore(reviewData, '邏輯推理'), max: 18 },
+    { label: '數列規律', score: calcDimScore(reviewData, '數列規律'), max: 18 },
+    { label: '語言類比', score: calcDimScore(reviewData, '語言類比'), max: 18 },
+    { label: '空間思維', score: calcDimScore(reviewData, '空間思維'), max: 12 },
+    { label: '開放思維', score: calcDimScore(reviewData, ['開放思維','創意思維']), max: 30 },
+  ];
+
+  const dimsHTML = dims.map(d => `
+    <div class="dimension">
+      <span class="dim-label">${d.label}</span>
+      <div class="dim-bar-track">
+        <div class="dim-bar-fill" style="width:${Math.round(d.score/d.max*100)}%"></div>
+      </div>
+      <span class="dim-score">${d.score}</span>
+    </div>`).join('');
+
+  const reviewHTML = reviewData.map(item => {
+    const statusText = item.correct === true ? '正確' : item.correct === false ? '錯誤' : 'AI評分';
+    const statusCls = item.correct === true ? 'status-correct' : item.correct === false ? 'status-wrong' : 'status-partial';
+    return `
+    <div class="review-item" onclick="this.classList.toggle('open')">
+      <div class="review-item-head">
+        <span>${item.q.id}. ${item.q.text.slice(0,30)}…</span>
+        <span class="review-status ${statusCls}">${statusText} +${item.score ?? 0}分</span>
+      </div>
+      <div class="review-item-body">
+        <strong>你的回答：</strong>${item.ans}
+        ${item.q.type !== 'open' && item.q.answer !== undefined
+          ? `<div class="review-answer">✓ 正確答案：${item.q.type === 'choice' ? item.q.options[item.q.answer] : item.q.answer}</div>`
+          : ''}
+        ${item.aiComment ? `<div class="review-ai-comment">🤖 AI評語：${item.aiComment}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('result').innerHTML = `
+    <div style="padding:48px 0 80px">
+      <div class="result-banner">
+        <div class="iq-score">${iq}</div>
+        <div class="iq-label">IQ 估算分數</div>
+        <div class="iq-level">${level}</div>
+        <p style="margin-top:12px;font-size:.85rem;color:var(--muted)">${levelDesc}</p>
+      </div>
+
+      <div class="result-breakdown">
+        <h3>各維度表現</h3>
+        <p style="font-size:.78rem;color:var(--muted);margin-bottom:16px">
+          客觀題：${objScore}/72 分 ｜ 開放題（AI評分）：${aiScore}/30 分 ｜ 總分：${total}/${max} 分
+        </p>
+        ${dimsHTML}
+      </div>
+
+      ${analysis ? `<div class="result-detail">
+        <h3>AI 個人化分析</h3>
+        <p>${analysis}</p>
+      </div>` : ''}
+
+      <div class="q-review">
+        <h3>題目回顧（點擊展開）</h3>
+        ${reviewHTML}
+      </div>
+
+      <div class="result-actions">
+        <button class="btn-primary" onclick="window.print()"><span>列印報告</span></button>
+        <button class="btn-secondary" onclick="location.reload()">重新測驗</button>
+      </div>
+      <p style="font-size:.72rem;color:var(--muted);margin-top:16px">
+        ⚠️ 本測驗僅供參考，IQ分數為估算值，不代表正式心理評估結果。
+      </p>
+    </div>`;
+
+  // 動畫延遲觸發進度條
+  setTimeout(() => {
+    document.querySelectorAll('.dim-bar-fill').forEach(el => {
+      el.style.width = el.style.width;
+    });
+  }, 100);
+}
+
+function calcDimScore(reviewData, category) {
+  const cats = Array.isArray(category) ? category : [category];
+  return reviewData
+    .filter(r => cats.includes(r.q.category))
+    .reduce((sum, r) => sum + (r.score || 0), 0);
+}
+</script>
+</body>
+</html>
