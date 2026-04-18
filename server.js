@@ -7,7 +7,9 @@ const path = require('path');
 const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname)));
-
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
 // ── AI 評分端點 ──────────────────────────────────────────
 app.post('/api/score', async (req, res) => {
   const { openQuestions, objScore, totalObjMax } = req.body;
